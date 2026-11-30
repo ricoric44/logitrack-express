@@ -1,0 +1,10 @@
+.card { --border-width: 0 0 1px 6px; --border-style: solid; }
+.status-IN_TRANSIT { --border-color: #f2c14e; }
+.status-INSPECTED { --border-color: #4caf50; }
+.status-REJECTED { --border-color: #e53935; }
+.tracking { font-weight: 700; letter-spacing: .04em; }
+.meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+ion-badge { font-size: 11px; }
+.prio { --background: #b0bec5; --color: #ffffff; }
+.estado { --background: #cfd8dc; --color: #90a4ae; }
+.acciones { display: flex; }

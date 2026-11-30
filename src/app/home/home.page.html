@@ -1,0 +1,49 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>LogiTrack · Recepción</ion-title>
+    <ion-select
+      slot="end"
+      interface="popover"
+      class="filtro"
+      [value]="priority()"
+      (ionChange)="priority.set($event.detail.value)"
+    >
+      <ion-select-option value="ALL">Todas</ion-select-option>
+      <ion-select-option value="CRITICAL">Crítica</ion-select-option>
+      <ion-select-option value="STANDARD">Estándar</ion-select-option>
+      <ion-select-option value="LOW">Baja</ion-select-option>
+    </ion-select>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar [debounce]="250" placeholder="Buscar LTK-XXXX-ES" (ionInput)="onSearch($event.detail.value ?? '')"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="resumen">
+    <span>En tránsito: {{ counters().inTransit }}</span>
+    <span>Inspeccionados: {{ counters().inspected }}</span>
+    <span>Rechazados: {{ counters().rejected }}</span>
+  </div>
+
+  <ion-list>
+    @for (pkg of visible(); track pkg.id) {
+      <ion-item-sliding>
+        <app-package-card [pkg]="pkg" (statusChange)="onStatusChange($event)"></app-package-card>
+        <ion-item-options side="end">
+          <ion-item-option color="medium" (click)="onStatusChange({ id: pkg.id, newStatus: 'IN_TRANSIT' })">
+            Reabrir
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    } @empty {
+      <div class="vacio">
+        @if (hasFilters()) {
+          <p>No hay paquetes que coincidan con la búsqueda.</p>
+        } @else {
+          <p>No hay paquetes en la cinta.</p>
+        }
+      </div>
+    }
+  </ion-list>
+</ion-content>
