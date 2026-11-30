@@ -53,7 +53,8 @@ jobs:
   # 3) Despliegue continuo en Vercel (solo main y solo si lo anterior pasa)
   vercel:
     needs: docker-aws-local
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Solo si el repo tiene configurado el secreto VERCEL_TOKEN (Settings > Secrets > Actions)
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.VERCEL_ENABLED == 'true'
     runs-on: ubuntu-latest
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
