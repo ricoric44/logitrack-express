@@ -221,6 +221,7 @@ c.bullets(['**Control de flujo moderno:** `@for (...; track pkg.id)`, `@empty` p
            '**Property binding:** `[class]="\'status-\' + pkg().status"` cambia el borde de color según el estado; `[disabled]` desactiva acciones ya resueltas.',
            '**Event binding:** `(ionInput)`, `(ionChange)`, `(statusChange)` y `(click)`.'])
 c.imgs([(EV / 'v2-lista.png', 'Lista con los 3 estados'), (EV / 'v2-busqueda.png', 'Búsqueda "G7"'), (EV / 'v2-vacio.png', 'Estado vacío')], alto=9.5)
+c.img(EV / 'dt-antes.png', 'Figura. Navegador con DevTools abiertas: emulación móvil y consola sin advertencias ("No hay problemas")', ancho=16)
 c.p('Consola del navegador durante la sesión (sin advertencias ni errores de renderizado):')
 c.terminal(EV / '08-consola.log', 'Consola DevTools', lambda l: l.strip())
 
@@ -231,7 +232,8 @@ c.codigo('<!-- home.page.html, dentro del @for -->\n<app-package-card [pkg]="pkg
          '// home.page.ts\nonStatusChange(event: StatusChangeEvent): void {\n  this.service.updateStatus(event.id, event.newStatus);\n}', 'Integración en el componente padre')
 c.p('**Desacoplamiento:** la tarjeta no inyecta `PackageService`; recibe `input.required<WarehousePackage>()` y emite `{ id, newStatus }` '
     'tipado como `PackageStatus` (más estricto que `string`). Puede reutilizarse en cualquier otra pantalla.')
-c.imgs([(EV / 'v2-lista.png', 'ANTES: LTK-A1B2-ES en tránsito'), (EV / 'v2-tras-inspeccionar.png', 'DESPUÉS de pulsar ✓: inspeccionado, borde verde, contadores actualizados')], alto=11)
+c.img(EV / 'dt-antes.png', 'ANTES de pulsar ✓: LTK-A1B2-ES en tránsito (3 en tránsito)', ancho=15)
+c.img(EV / 'dt-despues.png', 'DESPUÉS de pulsar ✓: pasa a Inspeccionado, borde verde y contadores actualizados; consola sin errores', ancho=15)
 
 c.h('4.3.4 Tarea 4: auditoría de accesibilidad (WCAG 2.1 AA)')
 c.img(EV / 'lh-inicial.png', f'Figura. Lighthouse inicial: {lh("inicial")}/100', ancho=14)
