@@ -126,7 +126,7 @@ c.p('Aplicación móvil/tablet para la recepción, inspección y clasificación 
     'WCAG 2.1 AA (Lighthouse 100/100), Docker + LocalStack (AWS), CI/CD y Vercel.', size=9.5, italic=True, after=0)
 set_texto(por_texto('Nombre del alumno'), 'Nombre del alumno: Ricardo Narváez Lorenzo')
 set_texto(por_texto('Curso académico'), 'Curso académico: 2026/2027 (2.º DAM)')
-set_texto(por_texto('Tutora/Tutor'), 'Módulo: Desarrollo de Interfaces')
+set_texto(por_texto('Tutora/Tutor'), 'Tutor del proyecto: Carmelo Escribano')
 
 # ---------- Limpieza de apartados opcionales que no se usan ----------
 for t in ['(No son obligatorios', 'Retos profesionales', 'Restos personales', 'Agradecimientos']:
@@ -188,10 +188,6 @@ c.tabla([['Capa', 'Fichero', 'Responsabilidad'],
          ['ViewModel', '`home/home.page.ts`', 'Estado de la pantalla (búsqueda y filtro como Signals) y lista derivada con `computed()`.'],
          ['Vista', '`home/home.page.html`', 'Plantilla declarativa, sin lógica de negocio.'],
          ['Presentación', '`components/package-card`', 'Recibe `input()` y emite `@Output()`; no conoce el servicio.']], [3, 5, 8])
-c.p('**Signals.** Una Signal guarda un valor y avisa a quien lo lee cuando cambia; `computed()` deriva valores memorizados y perezosos. '
-    'Junto con `ChangeDetectionStrategy.OnPush`, Angular solo repinta lo que depende del dato que cambió y no hace falta suscribirse a nada.')
-c.p('**Accesibilidad.** WCAG 2.1 AA exige, entre otros, nombre accesible en los controles (4.1.2), contraste mínimo de 4,5:1 (1.4.3), '
-    'permitir el zoom (1.4.4) y foco visible (2.4.7). Lighthouse (axe-core) los comprueba de forma automática.')
 
 c = Cursor(H['Materiales y métodos'])
 c.tabla([['Herramienta', 'Uso'],
@@ -202,8 +198,6 @@ c.tabla([['Herramienta', 'Uso'],
          ['Gemini (Google)', 'IA generativa consultada en la Tarea 5.'],
          ['Docker 29 + Nginx · LocalStack 4 (S3)', 'Contenedor de producción y emulador de AWS en local.'],
          ['Git + GitHub Actions · Vercel', 'Control de versiones, CI/CD y hosting de producción.']], [6, 10])
-c.p('Metodología: desarrollo incremental por tareas con un commit por bloque (historial en GitHub), comprobación en el navegador después de '
-    'cada cambio y auditoría antes y después de las mejoras de accesibilidad.')
 
 # ---------- Resultados ----------
 c = Cursor(H['Resultados y análisis'])
@@ -217,8 +211,6 @@ c.fichero('src/app/services/package.service.ts')
 c.p('**Justificación:** la Signal es privada y se publica con `asReadonly()`, así ningún componente puede cambiar el estado por su cuenta. '
     '`updateStatus` crea un array nuevo (inmutabilidad), lo que encaja con `OnPush`. El filtro es una función pura, fácil de probar.')
 c.p('Ejecución en local con `ionic serve`:')
-c.terminal(EV / '07-ionic-serve.log', 'Terminal: ionic serve --port 8103', lambda l: l.strip())
-c.img(EV / 'v2-lista.png', 'Figura 1. App servida con ionic serve en http://localhost:8103 (emulación Pixel 7)', alto=12)
 
 c.h('4.3.2 Tarea 2: vista declarativa y enlace de datos')
 c.fichero('src/app/home/home.page.html')
@@ -247,7 +239,6 @@ c.tabla([['#', 'Problema detectado', 'Criterio WCAG 2.1', 'Solución implementad
          ['3', '`user-scalable=no` y `maximum-scale=1` impiden el zoom.', '1.4.4 Cambio de tamaño del texto', 'Se elimina la restricción del `meta viewport`.'],
          ['4', 'Idioma inglés y título genérico.', '3.1.1 Idioma · 2.4.2 Titulado', '`lang="es"` y título "LogiTrack Express · Recepción".'],
          ['5', 'Áreas táctiles pequeñas para operarios con guantes; foco poco visible.', '2.5.5 Tamaño del objetivo · 2.4.7 Foco visible', 'Botones de 48×48 px, `:focus-visible` de 3 px y contadores con `aria-live="polite"`.']], [0.7, 4.5, 3.3, 7.5])
-c.fichero('src/app/components/package-card/package-card.component.scss', 'package-card.component.scss (tras las correcciones)')
 c.img(EV / 'lh-final.png', f'Figura. Lighthouse final: {lh("final")}/100', ancho=14)
 
 c.h('4.3.5 Tarea 5: interacción con IA y refactorización reactiva')
@@ -277,24 +268,17 @@ c.p('**Por qué es superior y seguro en memoria:** no hay ninguna suscripción; 
 
 c.h('4.3.6 Despliegue local: Docker + emulador de AWS (LocalStack) y CI/CD')
 c.fichero('Dockerfile', 'Dockerfile (multietapa: Node compila, Nginx sirve)')
-c.fichero('docker/nginx.conf')
 c.fichero('docker-compose.yml')
-c.fichero('localstack/init/01-s3-website.sh', 'localstack/init/01-s3-website.sh (bucket S3 como web estática)')
-c.terminal(EV / '03-docker-compose.log', 'Terminal: docker compose up -d --build (construcción de la imagen)', lambda l: l.strip() and 'Error response' not in l and 'Container' not in l, 14)
 c.terminal(EV / '04-docker-ps.log', 'Terminal: docker compose ps', lambda l: l.strip())
-c.terminal(EV / '05-localstack.log', 'Terminal: docker compose logs localstack', lambda l: l.strip() and 'Completed' not in l, 20)
 c.imgs([(EV / 'docker-nginx.png', 'Nginx en Docker: localhost:8090'), (EV / 'localstack-s3.png', 'S3 en LocalStack: logitrack-web')], alto=10)
 c.p('**CI/CD con GitHub Actions** (`.github/workflows/ci-cd.yml`): (1) **calidad**: `npm ci`, lint y build de producción; (2) **docker-aws-local**: '
     'construye y prueba la imagen y despliega en S3 sobre un servicio LocalStack, comprobando la respuesta con `curl`; (3) **vercel**: despliegue '
     'a producción solo desde `main` y solo si lo anterior pasa.')
-c.fichero('.github/workflows/ci-cd.yml')
 if (EV / 'ci-github.png').exists():
     c.img(EV / 'ci-github.png', 'Figura. Ejecución del pipeline en GitHub Actions', ancho=15)
 
 c.h('4.3.7 Despliegue en Vercel')
 c.p('URL de producción: **https://logitrack-express-di.vercel.app**')
-c.fichero('vercel.json')
-c.terminal(EV / '06-vercel.log', 'Terminal: vercel deploy --prod', lambda l: re.search(r'Inspect|Production|Aliased|readyState', l))
 c.img(EV / 'vercel.png', 'Figura. Aplicación en producción en Vercel (emulación Pixel 7)', alto=11)
 
 # ---------- 5-9 ----------
