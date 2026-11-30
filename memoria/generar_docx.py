@@ -211,6 +211,8 @@ c.fichero('src/app/services/package.service.ts')
 c.p('**Justificación:** la Signal es privada y se publica con `asReadonly()`, así ningún componente puede cambiar el estado por su cuenta. '
     '`updateStatus` crea un array nuevo (inmutabilidad), lo que encaja con `OnPush`. El filtro es una función pura, fácil de probar.')
 c.p('Ejecución en local con `ionic serve`:')
+c.terminal(EV / '07-ionic-serve.log', 'Terminal: ionic serve --port 8103', lambda l: l.strip())
+c.img(EV / 'v2-lista.png', 'Figura 1. App servida con ionic serve en http://localhost:8103 (emulación Pixel 7)', alto=11)
 
 c.h('4.3.2 Tarea 2: vista declarativa y enlace de datos')
 c.fichero('src/app/home/home.page.html')
