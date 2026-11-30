@@ -3,18 +3,30 @@
     <h2 class="tracking">{{ pkg().trackingCode }}</h2>
     <p>{{ pkg().destinationHub }} · {{ pkg().weightKg | number: '1.1-1' }} kg</p>
     <p class="meta">
-      <ion-badge class="prio">{{ pkg().priority }}</ion-badge>
-      <ion-badge class="estado">{{ statusLabel() }}</ion-badge>
+      <ion-badge class="prio" [class]="'prio-' + pkg().priority">{{ pkg().priority }}</ion-badge>
+      <ion-badge class="estado" [class]="'estado-' + pkg().status">{{ statusLabel() }}</ion-badge>
       <ion-note>{{ pkg().timestamp | date: 'HH:mm' }}</ion-note>
     </p>
   </ion-label>
 
   <div slot="end" class="acciones">
-    <ion-button fill="clear" color="success" [disabled]="!isPending()" (click)="mark('INSPECTED')">
-      <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+    <ion-button
+      fill="clear"
+      color="success"
+      [disabled]="!isPending()"
+      [attr.aria-label]="'Marcar ' + pkg().trackingCode + ' como inspeccionado'"
+      (click)="mark('INSPECTED')"
+    >
+      <ion-icon slot="icon-only" name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
     </ion-button>
-    <ion-button fill="clear" color="danger" [disabled]="!isPending()" (click)="mark('REJECTED')">
-      <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+    <ion-button
+      fill="clear"
+      color="danger"
+      [disabled]="!isPending()"
+      [attr.aria-label]="'Marcar ' + pkg().trackingCode + ' como rechazado'"
+      (click)="mark('REJECTED')"
+    >
+      <ion-icon slot="icon-only" name="close-circle-outline" aria-hidden="true"></ion-icon>
     </ion-button>
   </div>
 </ion-item>

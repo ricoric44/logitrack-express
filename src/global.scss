@@ -35,3 +35,7 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* LogiTrack: texto secundario con contraste AA en claro y en oscuro (almacenes con poca luz) */
+:root { --lt-muted: #4a5563; --lt-toolbar: #0d47a1; }
+@media (prefers-color-scheme: dark) { :root { --lt-muted: #b8c2cc; --lt-toolbar: #0b3d91; } }

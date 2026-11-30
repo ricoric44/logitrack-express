@@ -1,7 +1,8 @@
 <ion-header>
-  <ion-toolbar color="primary">
+  <ion-toolbar class="barra">
     <ion-title>LogiTrack · Recepción</ion-title>
     <ion-select
+      aria-label="Filtrar por prioridad"
       slot="end"
       interface="popover"
       class="filtro"
@@ -15,12 +16,12 @@
     </ion-select>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-searchbar [debounce]="250" placeholder="Buscar LTK-XXXX-ES" (ionInput)="onSearch($event.detail.value ?? '')"></ion-searchbar>
+    <ion-searchbar aria-label="Buscar por código de seguimiento" [debounce]="250" placeholder="Buscar LTK-XXXX-ES" (ionInput)="onSearch($event.detail.value ?? '')"></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <div class="resumen">
+  <div class="resumen" role="status" aria-live="polite">
     <span>En tránsito: {{ counters().inTransit }}</span>
     <span>Inspeccionados: {{ counters().inspected }}</span>
     <span>Rechazados: {{ counters().rejected }}</span>
