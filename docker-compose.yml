@@ -1,0 +1,16 @@
+# Entorno local: la app en Nginx + LocalStack (emulador de AWS) con S3 como hosting estático
+services:
+  web:
+    build: .
+    image: logitrack-web:latest
+    ports: ["8090:80"]
+
+  localstack:
+    image: localstack/localstack:4
+    ports: ["4566:4566"]
+    environment:
+      - SERVICES=s3
+      - AWS_DEFAULT_REGION=eu-west-1
+    volumes:
+      - ./www:/www:ro
+      - ./localstack/init:/etc/localstack/init/ready.d:ro

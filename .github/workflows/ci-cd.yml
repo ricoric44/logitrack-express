@@ -1,0 +1,66 @@
+name: CI-CD LogiTrack
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # 1) Integración continua: lint + tipado estricto + build de producción
+  calidad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx ng lint
+      - run: npx ng build --configuration production
+      - uses: actions/upload-artifact@v4
+        with: { name: www, path: www }
+
+  # 2) Imagen Docker + despliegue en S3 emulado con LocalStack (AWS local)
+  docker-aws-local:
+    needs: calidad
+    runs-on: ubuntu-latest
+    services:
+      localstack:
+        image: localstack/localstack:4
+        ports: ["4566:4566"]
+        env: { SERVICES: s3, AWS_DEFAULT_REGION: eu-west-1 }
+    env:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: eu-west-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: www, path: www }
+      - name: Construir y probar la imagen Docker
+        run: |
+          docker build -t logitrack-web .
+          docker run -d -p 8080:80 --name web logitrack-web
+          sleep 3 && curl -sf http://localhost:8080/ | grep -q "<app-root"
+      - name: Desplegar en S3 (LocalStack)
+        run: |
+          B=logitrack-web; E=http://localhost:4566
+          aws --endpoint-url $E s3 mb s3://$B
+          aws --endpoint-url $E s3 website s3://$B --index-document index.html --error-document index.html
+          aws --endpoint-url $E s3 sync www s3://$B --delete
+          curl -sf "http://$B.s3-website.localhost.localstack.cloud:4566/" | grep -q "<app-root"
+
+  # 3) Despliegue continuo en Vercel (solo main y solo si lo anterior pasa)
+  vercel:
+    needs: docker-aws-local
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g vercel@latest
+      - run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
