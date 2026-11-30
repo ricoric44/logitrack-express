@@ -1,0 +1,785 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>DI_P1_NarvaezLorenzoRicardo</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: #1a2433; }
+h1 { font-size: 24pt; color: #002d5a; margin: 0; } h2 { font-size: 15pt; color: #002d5a; border-bottom: 2px solid #c8102e; padding-bottom: 3px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #002d5a; margin: 14px 0 4px; page-break-after: avoid; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
+.marca { font-size: 30pt; font-weight: 700; color: #002d5a; letter-spacing: .02em; } .marca span { color: #c8102e; }
+.datos td { border: none; padding: 3px 10px 3px 0; } .datos { width: auto; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #b8c0cc; padding: 5px 7px; text-align: left; vertical-align: top; } th { background: #e8eef6; }
+pre { white-space: pre-wrap; word-break: break-word; margin: 0; }
+.code { background: #f5f7fa; border: 1px solid #d5dbe3; border-radius: 4px; padding: 8px 10px; font: 8pt/1.35 Consolas, monospace; }
+.fichero { font: 600 8.5pt Consolas, monospace; color: #445; margin: 10px 0 2px; }
+.term { border-radius: 6px; overflow: hidden; margin: 8px 0; page-break-inside: avoid; border: 1px solid #333; }
+.term-bar { background: #2d2d2d; color: #ddd; font: 8.5pt Consolas, monospace; padding: 4px 8px; }
+.term pre { background: #0c0c0c; color: #cccccc; font: 7.6pt/1.35 Consolas, monospace; padding: 8px 10px; }
+figure { margin: 10px 0; text-align: center; page-break-inside: avoid; } figure img { max-width: 100%; max-height: 120mm; border: 1px solid #ccd; }
+figure.movil img { max-height: 115mm; } figcaption { font-size: 8.5pt; color: #556; margin-top: 3px; }
+.fila { display: flex; gap: 10px; } .fila figure { flex: 1; }
+.add { background: #e6ffec; color: #1a5d2a; display: block; } .del { background: #ffebe9; color: #8b1a1a; display: block; }
+.salto { page-break-before: always; } .nota { background: #fff8e1; border-left: 4px solid #f0b400; padding: 6px 10px; font-size: 9.5pt; }
+.ok { color: #1b5e20; font-weight: 700; } .mal { color: #b71c1c; font-weight: 700; } code { font: 9pt Consolas, monospace; background: #eef2f8; padding: 0 3px; }
+.indice li { margin: 2px 0; }
+</style></head><body>
+
+<section class="portada">
+  <div><div class="marca">Universidad <span>Nebrija</span></div><p>Formación Profesional · CFGS Desarrollo de Aplicaciones Multiplataforma</p></div>
+  <div><h1>Actividad 2</h1><p style="font-size:15pt;margin:6px 0 0">Construcción de Interfaces Híbridas Reactivas y Accesibles con Ionic &amp; Angular</p>
+  <p style="font-size:12pt;color:#445">Caso práctico: LogiTrack Express · Recepción e inspección de paquetes</p></div>
+  <table class="datos">
+    <tr><td><b>Alumno</b></td><td>Narváez Lorenzo, Ricardo</td></tr>
+    <tr><td><b>Módulo</b></td><td>Desarrollo de Interfaces (0488)</td></tr>
+    <tr><td><b>Curso</b></td><td>2.º DAM · 2026/2027 · 1.ª evaluación</td></tr>
+    <tr><td><b>Fecha</b></td><td>30/11/2026</td></tr>
+    <tr><td><b>Producción (Vercel)</b></td><td>https://logitrack-express-di.vercel.app</td></tr>
+  </table>
+</section>
+
+<h2>Índice</h2>
+<ol class="indice">
+<li>Arquitectura y stack</li><li>Tarea 1: andamiaje standalone y modelo de datos</li><li>Tarea 2: vista declarativa y enlace de datos</li>
+<li>Tarea 3: componente reutilizable PackageCard</li><li>Tarea 4: auditoría de accesibilidad WCAG 2.1 AA</li><li>Tarea 5: uso crítico de IA y refactorización reactiva</li>
+<li>Despliegue local: Docker + emulador de AWS (LocalStack) y CI/CD</li><li>Despliegue en Vercel</li><li>Conclusiones</li></ol>
+
+<h2>1. Arquitectura y stack</h2>
+<p>Ionic 9 (API de Ionic 8+) sobre Angular 22 con <b>componentes standalone</b> (sin <code>NgModule</code>), TypeScript en modo estricto, Signals para el estado, Node.js 24 LTS. Se sigue un patrón <b>MVVM / Component-Driven</b>:</p>
+<table><tr><th>Capa</th><th>Fichero</th><th>Responsabilidad</th></tr>
+<tr><td>Modelo</td><td><code>models/package.model.ts</code></td><td>Tipos del dominio (<code>WarehousePackage</code>, uniones literales de prioridad y estado).</td></tr>
+<tr><td>Estado / servicio</td><td><code>services/package.service.ts</code></td><td>Fuente única de verdad: Signal privada con array inmutable, contadores con <code>computed()</code> y mutación controlada.</td></tr>
+<tr><td>ViewModel</td><td><code>home/home.page.ts</code></td><td>Estado de la pantalla (búsqueda y filtro como Signals) y lista derivada con <code>computed()</code>.</td></tr>
+<tr><td>Vista</td><td><code>home.page.html</code></td><td>Plantilla declarativa con <code>@for/@if/@empty</code>; sin lógica de negocio.</td></tr>
+<tr><td>Componente de presentación</td><td><code>components/package-card</code></td><td>Recibe <code>input()</code> y emite <code>@Output()</code>; no conoce el servicio.</td></tr></table>
+<p>Flujo de datos unidireccional: el servicio expone datos de solo lectura → la página los filtra → la tarjeta los pinta y emite eventos → la página llama al servicio → la Signal cambia y Angular repinta solo lo afectado (<code>OnPush</code>).</p>
+
+<h2 class="salto">2. Tarea 1: andamiaje standalone y modelo de datos</h2>
+<h3>Creación del proyecto</h3>
+<p>Comando: <code>ionic start logitrack blank --type=angular-standalone</code></p>
+<div class="term"><div class="term-bar">Terminal: ionic start (salida real)</div><pre>
+136 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+&gt; capacitor.cmd init logitrack io.ionic.starter --web-dir www
+√ Creating capacitor.config.ts in C:\Users\ricar\Desktop\webs\actividad-ionic\logitrack in 10.81ms
+[success] capacitor.config.ts created!
+
+Next steps: 
+https://capacitorjs.com/docs/getting-started#where-to-go-next
+[OK] Integration capacitor added!
+
+[WARN] Using the --no-deps flag results in an out of date package lock file. The lock file can be updated by performing an `install` with your package manager.
+
+Join the Ionic Community! 💙
+
+Connect with millions of developers on the Ionic Forum and get access to live events, news updates, and more.
+
+--no-confirm: Create free Ionic account? No
+
+Your Ionic app is ready! Follow these next steps:
+
+- Go to your new project: cd .\logitrack
+- Run ionic serve within the app directory to see your app in the browser
+- Run ionic capacitor add to add a native iOS or Android project using Capacitor
+- Generate your app icon and splash screens using cordova-res --skip-config --copy
+- Explore the Ionic docs for components, tutorials, and more: https://ion.link/docs
+- Building an enterprise app? Ionic has Enterprise Support and Features: https://ion.link/enterprise-edition
+</pre></div>
+<h3>Tipado estricto (tsconfig.json)</h3>
+<pre class="code">    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true</pre>
+<p class="fichero">src/app/models/package.model.ts</p><pre class="code">/** Prioridad de manipulación del paquete en la cinta. */
+export type PackagePriority = 'CRITICAL' | 'STANDARD' | 'LOW';
+
+/** Estado de inspección del paquete. */
+export type PackageStatus = 'IN_TRANSIT' | 'INSPECTED' | 'REJECTED';
+
+/** Paquete recibido en el almacén de LogiTrack Express. */
+export interface WarehousePackage {
+  /** Identificador único (UUID v4). */
+  readonly id: string;
+  /** Código de seguimiento con formato LTK-XXXX-ES. */
+  readonly trackingCode: string;
+  readonly destinationHub: string;
+  readonly weightKg: number;
+  readonly priority: PackagePriority;
+  readonly status: PackageStatus;
+  readonly timestamp: Date;
+}
+
+/** Evento que emite la tarjeta de paquete al pulsar una acción rápida. */
+export interface StatusChangeEvent {
+  id: string;
+  newStatus: PackageStatus;
+}
+
+/** Valida el formato LTK-XXXX-ES (4 caracteres alfanuméricos en mayúscula). */
+export const TRACKING_CODE_PATTERN = /^LTK-[A-Z0-9]{4}-ES$/;
+</pre>
+<p class="fichero">src/app/services/package.service.ts</p><pre class="code">import { Injectable, computed, signal } from '@angular/core';
+
+import type { PackagePriority, PackageStatus, WarehousePackage } from '../models/package.model';
+
+const MOCK_PACKAGES: readonly WarehousePackage[] = [
+  { id: '3f6c1e2a-8b4d-4c1e-9a7f-1d2e3f4a5b6c', trackingCode: 'LTK-A1B2-ES', destinationHub: 'Madrid (MAD-01)', weightKg: 12.4, priority: 'CRITICAL', status: 'IN_TRANSIT', timestamp: new Date('2026-11-30T07:42:00') },
+  { id: '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d', trackingCode: 'LTK-C3D4-ES', destinationHub: 'Barcelona (BCN-02)', weightKg: 3.1, priority: 'STANDARD', status: 'INSPECTED', timestamp: new Date('2026-11-30T07:55:00') },
+  { id: 'b1c2d3e4-f5a6-4b7c-9d8e-0f1a2b3c4d5e', trackingCode: 'LTK-E5F6-ES', destinationHub: 'Valencia (VLC-01)', weightKg: 27.8, priority: 'LOW', status: 'REJECTED', timestamp: new Date('2026-11-30T08:03:00') },
+  { id: 'c9d8e7f6-a5b4-4c3d-8e2f-1a0b9c8d7e6f', trackingCode: 'LTK-G7H8-ES', destinationHub: 'Sevilla (SVQ-01)', weightKg: 8.6, priority: 'CRITICAL', status: 'IN_TRANSIT', timestamp: new Date('2026-11-30T08:11:00') },
+  { id: 'd4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f7a', trackingCode: 'LTK-J9K0-ES', destinationHub: 'Bilbao (BIO-01)', weightKg: 1.9, priority: 'STANDARD', status: 'IN_TRANSIT', timestamp: new Date('2026-11-30T08:20:00') },
+  { id: 'e7f8a9b0-c1d2-4e3f-8a4b-5c6d7e8f9a0b', trackingCode: 'LTK-L1M2-ES', destinationHub: 'Zaragoza (ZAZ-01)', weightKg: 45.0, priority: 'LOW', status: 'IN_TRANSIT', timestamp: new Date('2026-11-30T08:34:00') },
+];
+
+/**
+ * Fuente única de verdad (modelo del patrón MVVM).
+ * El estado es una Signal privada con un array inmutable: nunca se muta, se sustituye.
+ */
+@Injectable({ providedIn: 'root' })
+export class PackageService {
+  private readonly state = signal&lt;readonly WarehousePackage[]&gt;(MOCK_PACKAGES);
+
+  /** Vista de solo lectura para los componentes. */
+  readonly packages = this.state.asReadonly();
+
+  /** Recuento por estado, derivado y memorizado. */
+  readonly counters = computed(() =&gt; {
+    const list = this.state();
+    const count = (s: PackageStatus): number =&gt; list.filter((p) =&gt; p.status === s).length;
+    return { inTransit: count('IN_TRANSIT'), inspected: count('INSPECTED'), rejected: count('REJECTED') };
+  });
+
+  updateStatus(id: string, newStatus: PackageStatus): void {
+    this.state.update((list) =&gt; list.map((p) =&gt; (p.id === id ? { ...p, status: newStatus } : p)));
+  }
+
+  /** Filtro puro reutilizable por la vista. */
+  static filter(
+    list: readonly WarehousePackage[],
+    term: string,
+    priority: PackagePriority | 'ALL',
+  ): readonly WarehousePackage[] {
+    const q = term.trim().toUpperCase();
+    return list.filter(
+      (p) =&gt; (priority === 'ALL' || p.priority === priority) &amp;&amp; (q === '' || p.trackingCode.includes(q)),
+    );
+  }
+}
+</pre>
+<p><b>Justificación:</b> la Signal es privada y se publica con <code>asReadonly()</code>, así ningún componente puede mutar el estado. <code>updateStatus</code> crea un array nuevo (inmutabilidad), lo que permite la detección de cambios <code>OnPush</code>. El filtro es una función pura estática, fácil de probar.</p>
+<h3>Ejecución en local (ionic serve)</h3>
+<div class="term"><div class="term-bar">Terminal: ionic serve --port 8103</div><pre>&gt; ng.cmd run app:serve --host=localhost --port=8103
+[ng] ❯ Building...
+[ng] ✔ Building...
+[ng] Initial chunk files   | Names         |  Raw size
+[ng] styles.css            | styles        |  57.08 kB | 
+[ng] main.js               | main          |   2.85 kB | 
+[ng] chunk-VUJOFXKG.js     | -             | 987 bytes | 
+[ng]                       | Initial total |  60.91 kB
+[ng] Lazy chunk files      | Names         |  Raw size
+[ng] home.page-BK6EZWDC.js | home-page     |  25.77 kB | 
+[ng] Application bundle generation complete. [3.494 seconds] - 2026-11-30T10:18:34.426Z
+[ng] NOTE: Raw file sizes do not reflect development server per-request transformations.
+
+[INFO] Development server running!
+       
+       Local: http://localhost:8103
+       
+       Use Ctrl+C to quit this process
+
+[ng] 11:18:34 [vite] (client) Re-optimizing dependencies because vite config has changed
+[ng]   ➜  Local:   http://localhost:8103/
+[ng] 11:18:35 [vite] (client) [optimizer] bundling dependencies...
+</pre></div>
+<div class="fila"><figure class="movil"><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/v2-lista.png"><figcaption>App servida con ionic serve en http://localhost:8103 (emulación Pixel 7)</figcaption></figure></div>
+
+<h2 class="salto">3. Tarea 2: vista declarativa y enlace de datos</h2>
+<p class="fichero">src/app/home/home.page.html</p><pre class="code">&lt;ion-header&gt;
+  &lt;ion-toolbar class="barra"&gt;
+    &lt;ion-title&gt;LogiTrack · Recepción&lt;/ion-title&gt;
+    &lt;ion-select
+      aria-label="Filtrar por prioridad"
+      slot="end"
+      interface="popover"
+      class="filtro"
+      [value]="priority()"
+      (ionChange)="priority.set($event.detail.value)"
+    &gt;
+      &lt;ion-select-option value="ALL"&gt;Todas&lt;/ion-select-option&gt;
+      &lt;ion-select-option value="CRITICAL"&gt;Crítica&lt;/ion-select-option&gt;
+      &lt;ion-select-option value="STANDARD"&gt;Estándar&lt;/ion-select-option&gt;
+      &lt;ion-select-option value="LOW"&gt;Baja&lt;/ion-select-option&gt;
+    &lt;/ion-select&gt;
+  &lt;/ion-toolbar&gt;
+  &lt;ion-toolbar&gt;
+    &lt;ion-searchbar aria-label="Buscar por código de seguimiento" [debounce]="250" placeholder="Buscar LTK-XXXX-ES" (ionInput)="onSearch($event.detail.value ?? '')"&gt;&lt;/ion-searchbar&gt;
+  &lt;/ion-toolbar&gt;
+&lt;/ion-header&gt;
+
+&lt;ion-content&gt;
+  &lt;div class="resumen" role="status" aria-live="polite"&gt;
+    &lt;span&gt;En tránsito: {{ counters().inTransit }}&lt;/span&gt;
+    &lt;span&gt;Inspeccionados: {{ counters().inspected }}&lt;/span&gt;
+    &lt;span&gt;Rechazados: {{ counters().rejected }}&lt;/span&gt;
+  &lt;/div&gt;
+
+  &lt;ion-list&gt;
+    @for (pkg of visible(); track pkg.id) {
+      &lt;ion-item-sliding&gt;
+        &lt;app-package-card [pkg]="pkg" (statusChange)="onStatusChange($event)"&gt;&lt;/app-package-card&gt;
+        &lt;ion-item-options side="end"&gt;
+          &lt;ion-item-option color="medium" (click)="onStatusChange({ id: pkg.id, newStatus: 'IN_TRANSIT' })"&gt;
+            Reabrir
+          &lt;/ion-item-option&gt;
+        &lt;/ion-item-options&gt;
+      &lt;/ion-item-sliding&gt;
+    } @empty {
+      &lt;div class="vacio"&gt;
+        @if (hasFilters()) {
+          &lt;p&gt;No hay paquetes que coincidan con la búsqueda.&lt;/p&gt;
+        } @else {
+          &lt;p&gt;No hay paquetes en la cinta.&lt;/p&gt;
+        }
+      &lt;/div&gt;
+    }
+  &lt;/ion-list&gt;
+&lt;/ion-content&gt;
+</pre>
+<ul>
+<li><b>Control de flujo moderno:</b> <code>@for (...; track pkg.id)</code>, <code>@empty</code> para lista vacía y <code>@if</code> para distinguir "sin resultados" de "cinta vacía".</li>
+<li><b>Interpolación:</b> contadores, código, destino, peso y hora.</li>
+<li><b>Property binding:</b> <code>[class]="'status-' + pkg().status"</code> cambia el borde de color según el estado; <code>[disabled]</code> desactiva acciones ya resueltas; <code>[value]</code> del selector.</li>
+<li><b>Event binding:</b> <code>(ionInput)</code>, <code>(ionChange)</code>, <code>(statusChange)</code>, <code>(click)</code>.</li></ul>
+<div class="fila"><figure class="movil"><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/v2-lista.png"><figcaption>Lista con los 3 estados (amarillo en tránsito, verde inspeccionado, rojo rechazado)</figcaption></figure><figure class="movil"><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/v2-busqueda.png"><figcaption>Búsqueda en tiempo real "G7"</figcaption></figure><figure class="movil"><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/v2-vacio.png"><figcaption>Estado vacío (@empty + @if)</figcaption></figure></div>
+<h3>Consola del navegador</h3>
+<div class="term"><div class="term-bar">Consola (DevTools) capturada durante la sesión: sin warnings ni errores</div><pre>CONSOLA:
+[debug] [vite] connecting...
+[debug] [vite] connected.
+[log] Angular is running in development mode.
+</pre></div>
+
+<h2 class="salto">4. Tarea 3: componente reutilizable PackageCard</h2>
+<p>Componente standalone en <code>src/app/components/package-card/</code> (equivale a <code>ionic g component components/package-card</code>).</p>
+<p class="fichero">src/app/components/package-card/package-card.component.ts</p><pre class="code">import { DatePipe, DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, EventEmitter, Output, computed, input } from '@angular/core';
+import { IonBadge, IonButton, IonIcon, IonItem, IonLabel, IonNote } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { checkmarkCircleOutline, closeCircleOutline } from 'ionicons/icons';
+
+import type { PackageStatus, StatusChangeEvent, WarehousePackage } from '../../models/package.model';
+
+/**
+ * Componente de presentación (dumb component): no inyecta servicios.
+ * Recibe el paquete por input() y comunica las acciones al padre por @Output.
+ */
+@Component({
+  selector: 'app-package-card',
+  templateUrl: './package-card.component.html',
+  styleUrls: ['./package-card.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IonItem, IonLabel, IonBadge, IonButton, IonIcon, IonNote, DatePipe, DecimalPipe],
+})
+export class PackageCardComponent {
+  readonly pkg = input.required&lt;WarehousePackage&gt;();
+
+  @Output() readonly statusChange = new EventEmitter&lt;StatusChangeEvent&gt;();
+
+  readonly statusLabel = computed(() =&gt; STATUS_LABELS[this.pkg().status]);
+  readonly isPending = computed(() =&gt; this.pkg().status === 'IN_TRANSIT');
+
+  constructor() {
+    addIcons({ checkmarkCircleOutline, closeCircleOutline });
+  }
+
+  mark(newStatus: PackageStatus): void {
+    this.statusChange.emit({ id: this.pkg().id, newStatus });
+  }
+}
+
+const STATUS_LABELS: Record&lt;PackageStatus, string&gt; = {
+  IN_TRANSIT: 'En tránsito',
+  INSPECTED: 'Inspeccionado',
+  REJECTED: 'Rechazado',
+};
+</pre>
+<p class="fichero">src/app/components/package-card/package-card.component.html</p><pre class="code">&lt;ion-item lines="full" class="card" [class]="'status-' + pkg().status" [attr.data-priority]="pkg().priority"&gt;
+  &lt;ion-label&gt;
+    &lt;h2 class="tracking"&gt;{{ pkg().trackingCode }}&lt;/h2&gt;
+    &lt;p&gt;{{ pkg().destinationHub }} · {{ pkg().weightKg | number: '1.1-1' }} kg&lt;/p&gt;
+    &lt;p class="meta"&gt;
+      &lt;ion-badge class="prio" [class]="'prio-' + pkg().priority"&gt;{{ pkg().priority }}&lt;/ion-badge&gt;
+      &lt;ion-badge class="estado" [class]="'estado-' + pkg().status"&gt;{{ statusLabel() }}&lt;/ion-badge&gt;
+      &lt;ion-note&gt;{{ pkg().timestamp | date: 'HH:mm' }}&lt;/ion-note&gt;
+    &lt;/p&gt;
+  &lt;/ion-label&gt;
+
+  &lt;div slot="end" class="acciones"&gt;
+    &lt;ion-button
+      fill="clear"
+      color="success"
+      [disabled]="!isPending()"
+      [attr.aria-label]="'Marcar ' + pkg().trackingCode + ' como inspeccionado'"
+      (click)="mark('INSPECTED')"
+    &gt;
+      &lt;ion-icon slot="icon-only" name="checkmark-circle-outline" aria-hidden="true"&gt;&lt;/ion-icon&gt;
+    &lt;/ion-button&gt;
+    &lt;ion-button
+      fill="clear"
+      color="danger"
+      [disabled]="!isPending()"
+      [attr.aria-label]="'Marcar ' + pkg().trackingCode + ' como rechazado'"
+      (click)="mark('REJECTED')"
+    &gt;
+      &lt;ion-icon slot="icon-only" name="close-circle-outline" aria-hidden="true"&gt;&lt;/ion-icon&gt;
+    &lt;/ion-button&gt;
+  &lt;/div&gt;
+&lt;/ion-item&gt;
+</pre>
+<h3>Integración en el padre</h3>
+<pre class="code">&lt;!-- home.page.html, dentro del @for --&gt;
+&lt;app-package-card [pkg]="pkg" (statusChange)="onStatusChange($event)"&gt;&lt;/app-package-card&gt;
+
+// home.page.ts
+onStatusChange(event: StatusChangeEvent): void {
+  this.service.updateStatus(event.id, event.newStatus);
+}</pre>
+<p><b>Desacoplamiento:</b> la tarjeta no inyecta <code>PackageService</code>: solo recibe datos tipados (<code>input.required&lt;WarehousePackage&gt;()</code>) y emite <code>{ id, newStatus }</code> tipado como <code>PackageStatus</code> (más estricto que <code>string</code>). Se puede reutilizar en cualquier otra pantalla.</p>
+<div class="fila"><figure class="movil"><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/v2-lista.png"><figcaption>ANTES: LTK-A1B2-ES en tránsito (3 en tránsito)</figcaption></figure><figure class="movil"><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/v2-tras-inspeccionar.png"><figcaption>DESPUÉS de pulsar ✓: pasa a Inspeccionado, borde verde, botones desactivados y contadores actualizados</figcaption></figure></div>
+
+<h2 class="salto">5. Tarea 4: auditoría de accesibilidad (WCAG 2.1 AA)</h2>
+<p>Lighthouse (categoría Accesibilidad, perfil móvil) sobre <code>http://localhost:8103</code>.</p>
+<figure class=""><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/lh-inicial.png"><figcaption>Puntuación inicial: <span class="mal">84/100</span></figcaption></figure>
+<table><tr><th>#</th><th>Problema detectado</th><th>Criterio WCAG 2.1</th><th>Solución implementada</th></tr>
+<tr><td>1</td><td>Botones de acción solo con icono sin nombre accesible (lector de pantalla dice "botón").</td><td>4.1.2 Nombre, función, valor (A)</td><td><code>[attr.aria-label]="'Marcar ' + trackingCode + ' como inspeccionado'"</code> y <code>aria-hidden</code> en el icono; <code>aria-label</code> en el buscador y el selector.</td></tr>
+<tr><td>2</td><td>Contraste insuficiente en <code>ion-badge</code> (gris claro sobre gris, 1,6:1), texto secundario y barra en modo oscuro (3,2:1).</td><td>1.4.3 Contraste mínimo (AA)</td><td>Insignias con fondo oscuro por estado/prioridad y texto blanco (≥ 4,5:1); variable <code>--lt-muted</code> distinta en claro y oscuro (<code>prefers-color-scheme</code>), pensada para almacenes con poca luz.</td></tr>
+<tr><td>3</td><td><code>user-scalable=no</code> y <code>maximum-scale=1</code> impiden hacer zoom.</td><td>1.4.4 Cambio de tamaño del texto (AA)</td><td>Se elimina la restricción del <code>meta viewport</code>.</td></tr>
+<tr><td>4</td><td>Idioma del documento en inglés y título genérico.</td><td>3.1.1 Idioma de la página / 2.4.2 Titulado</td><td><code>lang="es"</code> y título "LogiTrack Express · Recepción".</td></tr>
+<tr><td>5</td><td>Ergonomía: áreas táctiles pequeñas para operarios con guantes; foco poco visible.</td><td>2.5.5 Tamaño del objetivo · 2.4.7 Foco visible</td><td>Botones de 48×48 px y <code>:focus-visible</code> con contorno de 3 px; contadores con <code>role="status" aria-live="polite"</code>.</td></tr></table>
+<p class="fichero">package-card.component.scss (tras las correcciones)</p><pre class="code">.card { --border-width: 0 0 1px 6px; --border-style: solid; }
+.status-IN_TRANSIT { --border-color: #b7791f; }
+.status-INSPECTED { --border-color: #2e7d32; }
+.status-REJECTED { --border-color: #c62828; }
+.tracking { font-weight: 700; letter-spacing: .04em; }
+.meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+ion-note { color: var(--lt-muted); }
+/* WCAG 1.4.3: todas las insignias con contraste &gt;= 4.5:1 (texto blanco sobre tono oscuro) */
+ion-badge { font-size: 12px; --color: #ffffff; }
+.prio-CRITICAL { --background: #b71c1c; }
+.prio-STANDARD { --background: #1e4f8a; }
+.prio-LOW { --background: #455a64; }
+.estado-IN_TRANSIT { --background: #7a4d00; }
+.estado-INSPECTED { --background: #1b5e20; }
+.estado-REJECTED { --background: #8e1b1b; }
+/* WCAG 2.5.5 / ergonomía: área táctil mínima de 48x48 px para operarios con guantes */
+.acciones ion-button { min-width: 48px; min-height: 48px; --padding-start: 8px; --padding-end: 8px; font-size: 18px; }
+/* WCAG 2.4.7: foco de teclado siempre visible */
+.acciones ion-button:focus-visible { outline: 3px solid #0d47a1; outline-offset: 2px; border-radius: 50%; }
+</pre>
+<figure class=""><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/lh-final.png"><figcaption>Puntuación final: <span class="ok">100/100</span></figcaption></figure>
+<p>Los informes completos están en <code>logitrack-evidencias/lh-inicial.report.html</code> y <code>lh-final.report.html</code>.</p>
+
+<h2 class="salto">6. Tarea 5: uso crítico de IA y refactorización reactiva</h2>
+<h3>Prompt exacto (Gemini, 30/11/2026)</h3>
+<div class="code">Tengo una app Ionic 8 con Angular standalone y TypeScript estricto. En home.page.ts tengo un ion-searchbar y una lista de paquetes (interfaz WarehousePackage con id, trackingCode, destinationHub, weightKg, priority, status y timestamp) que me da un PackageService. Genérame un método de filtrado reactivo para la barra de búsqueda que filtre por trackingCode usando operadores de RxJS (debounceTime, distinctUntilChanged, switchMap). Dame el código TypeScript del componente y el HTML del searchbar.</div>
+<figure class=""><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/20-gemini.jpg"><figcaption>Conversación real con Gemini</figcaption></figure>
+<h3>Respuesta de la IA (código TypeScript)</h3>
+<p class="fichero">Respuesta de Gemini: home.page.ts</p><pre class="code">import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import {
+  IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonBadge,
+} from '@ionic/angular/standalone';
+import { Observable, of } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, startWith, switchMap } from 'rxjs/operators';
+import { PackageService } from '../services/package.service';
+
+export interface WarehousePackage {
+  id: string;
+  trackingCode: string;
+  destinationHub: string;
+  weightKg: number;
+  priority: 'low' | 'normal' | 'high' | 'urgent';
+  status: 'pending' | 'in_transit' | 'delivered' | 'exception';
+  timestamp: string | Date;
+}
+
+@Component({
+  selector: 'app-home',
+  templateUrl: 'home.page.html',
+  styleUrls: ['home.page.scss'],
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonBadge],
+})
+export class HomePage {
+  private readonly packageService = inject(PackageService);
+
+  // FormControl no nulo para mantener compatibilidad con TypeScript estricto
+  readonly searchControl = new FormControl&lt;string&gt;('', { nonNullable: true });
+
+  // Stream reactivo que alimenta la vista
+  readonly filteredPackages$: Observable&lt;WarehousePackage[]&gt; =
+    this.searchControl.valueChanges.pipe(
+      startWith(this.searchControl.value),
+      map((query) =&gt; query.trim().toLowerCase()),
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap((normalizedQuery) =&gt; this.filterPackagesByTracking(normalizedQuery))
+    );
+
+  private filterPackagesByTracking(normalizedQuery: string): Observable&lt;WarehousePackage[]&gt; {
+    // Obtiene los paquetes desde el servicio (suponiendo que devuelve Observable&lt;WarehousePackage[]&gt;)
+    return this.packageService.getPackages().pipe(
+      map((packages) =&gt; {
+        if (!normalizedQuery) {
+          return packages;
+        }
+        return packages.filter((pkg) =&gt; pkg.trackingCode.toLowerCase().includes(normalizedQuery));
+      })
+    );
+  }
+}
+</pre>
+<p>En el HTML propuso <code>[formControl]="searchControl" debounce="0"</code> en el <code>ion-searchbar</code> y <code>@if (filteredPackages$ | async; as packages)</code> con <code>@for</code>.</p>
+<h3>Análisis crítico</h3>
+<table><tr><th>Aspecto</th><th>Qué hace la IA</th><th>Valoración</th></tr>
+<tr><td>Fugas de memoria</td><td>No hay <code>subscribe()</code> manual: usa <code>async</code> pipe, que cancela al destruir la vista.</td><td>Correcto en este caso. Pero <code>filterPackagesByTracking</code> se basa en un <code>getPackages()</code> que no existe; si se adaptara con un <code>subscribe()</code> en el constructor o en <code>ngOnInit</code> (lo habitual al "arreglarlo"), habría fuga sin <code>takeUntilDestroyed()</code>. Además, si <code>getPackages()</code> fuera un flujo infinito (BehaviorSubject), cada búsqueda crea una suscripción interna que solo cancela <code>switchMap</code>: depende de un detalle frágil.</td></tr>
+<tr><td>Tipado</td><td>No usa <code>any</code>, pero <b>redefine</b> <code>WarehousePackage</code> con otras uniones (<code>'low' | 'normal' | 'high' | 'urgent'</code>, <code>'pending' | 'delivered'...</code>) y <code>timestamp: string | Date</code>.</td><td><span class="mal">Incumple la Tarea 1</span>: duplica el modelo, lo contradice y rompería la compilación estricta al mezclar ambos tipos. Devuelve <code>WarehousePackage[]</code> mutable en vez de <code>readonly</code>.</td></tr>
+<tr><td>API inexistente</td><td>Llama a <code>this.packageService.getPackages()</code> "suponiendo que devuelve Observable".</td><td><span class="mal">No compila</span> con nuestro servicio basado en Signals.</td></tr>
+<tr><td>Uso de operadores</td><td><code>switchMap</code> sobre un filtrado síncrono en memoria; <code>debounceTime(300)</code> después de <code>map</code>.</td><td><code>switchMap</code> solo tiene sentido con peticiones asíncronas (HTTP); aquí añade complejidad sin beneficio. Pasa a minúsculas cuando los códigos son en mayúsculas.</td></tr>
+<tr><td>Coherencia</td><td>Solo filtra por texto.</td><td>No combina el filtro de prioridad ni reacciona a los cambios de estado de la tarjeta: la lista se recalcula solo al teclear, así que tras inspeccionar un paquete la vista quedaría desfasada.</td></tr>
+<tr><td>Dependencias</td><td>Importa <code>CommonModule</code>, <code>ReactiveFormsModule</code> y <code>of</code> (sin usar).</td><td>Peso innecesario; con el control de flujo nuevo no hace falta <code>CommonModule</code>.</td></tr></table>
+<h3>Código final integrado (Signals + computed)</h3>
+<p class="fichero">src/app/home/home.page.ts</p><pre class="code">import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  IonContent, IonHeader, IonItemOption, IonItemOptions, IonItemSliding, IonList,
+  IonSearchbar, IonSelect, IonSelectOption, IonTitle, IonToolbar,
+} from '@ionic/angular';
+
+import { PackageCardComponent } from '../components/package-card/package-card.component';
+import type { PackagePriority, StatusChangeEvent } from '../models/package.model';
+import { PackageService } from '../services/package.service';
+
+/**
+ * ViewModel de la pantalla de recepción: expone estado derivado (Signals/computed)
+ * y delega las mutaciones en PackageService. La plantilla no contiene lógica de negocio.
+ */
+@Component({
+  selector: 'app-home',
+  templateUrl: 'home.page.html',
+  styleUrls: ['home.page.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSelect, IonSelectOption,
+    IonList, IonItemSliding, IonItemOptions, IonItemOption, PackageCardComponent,
+  ],
+})
+export class HomePage {
+  private readonly service = inject(PackageService);
+
+  readonly search = signal('');
+  readonly priority = signal&lt;PackagePriority | 'ALL'&gt;('ALL');
+  readonly counters = this.service.counters;
+
+  /** Lista visible: se recalcula solo cuando cambia el estado, el término o la prioridad. */
+  readonly visible = computed(() =&gt;
+    PackageService.filter(this.service.packages(), this.search(), this.priority()),
+  );
+  readonly hasFilters = computed(() =&gt; this.search().trim() !== '' || this.priority() !== 'ALL');
+
+  onSearch(term: string): void {
+    this.search.set(term);
+  }
+
+  onStatusChange(event: StatusChangeEvent): void {
+    this.service.updateStatus(event.id, event.newStatus);
+  }
+}
+</pre>
+<h3>Diff: respuesta de la IA → código final</h3>
+<pre class="code">diff --git a/../logitrack-evidencias/ia-codigo-gemini.ts b/src/app/home/home.page.ts
+index 21f8418..c1792c9 100644
+<span class="del">--- a/../logitrack-evidencias/ia-codigo-gemini.ts</span>
+<span class="add">+++ b/src/app/home/home.page.ts</span>
+@@ -1,55 +1,45 @@
+<span class="del">-import { Component, inject } from '@angular/core';</span>
+<span class="del">-import { CommonModule } from '@angular/common';</span>
+<span class="del">-import { FormControl, ReactiveFormsModule } from '@angular/forms';</span>
+<span class="add">+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';</span>
+ import {
+<span class="del">-  IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonBadge,</span>
+<span class="del">-} from '@ionic/angular/standalone';</span>
+<span class="del">-import { Observable, of } from 'rxjs';</span>
+<span class="del">-import { debounceTime, distinctUntilChanged, map, startWith, switchMap } from 'rxjs/operators';</span>
+<span class="del">-import { PackageService } from '../services/package.service';</span>
+<span class="add">+  IonContent, IonHeader, IonItemOption, IonItemOptions, IonItemSliding, IonList,</span>
+<span class="add">+  IonSearchbar, IonSelect, IonSelectOption, IonTitle, IonToolbar,</span>
+<span class="add">+} from '@ionic/angular';</span>
+ 
+<span class="del">-export interface WarehousePackage {</span>
+<span class="del">-  id: string;</span>
+<span class="del">-  trackingCode: string;</span>
+<span class="del">-  destinationHub: string;</span>
+<span class="del">-  weightKg: number;</span>
+<span class="del">-  priority: 'low' | 'normal' | 'high' | 'urgent';</span>
+<span class="del">-  status: 'pending' | 'in_transit' | 'delivered' | 'exception';</span>
+<span class="del">-  timestamp: string | Date;</span>
+<span class="del">-}</span>
+<span class="add">+import { PackageCardComponent } from '../components/package-card/package-card.component';</span>
+<span class="add">+import type { PackagePriority, StatusChangeEvent } from '../models/package.model';</span>
+<span class="add">+import { PackageService } from '../services/package.service';</span>
+ 
+<span class="add">+/**</span>
+<span class="add">+ * ViewModel de la pantalla de recepción: expone estado derivado (Signals/computed)</span>
+<span class="add">+ * y delega las mutaciones en PackageService. La plantilla no contiene lógica de negocio.</span>
+<span class="add">+ */</span>
+ @Component({
+   selector: 'app-home',
+   templateUrl: 'home.page.html',
+   styleUrls: ['home.page.scss'],
+<span class="del">-  standalone: true,</span>
+<span class="del">-  imports: [CommonModule, ReactiveFormsModule, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonBadge],</span>
+<span class="add">+  changeDetection: ChangeDetectionStrategy.OnPush,</span>
+<span class="add">+  imports: [</span>
+<span class="add">+    IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSelect, IonSelectOption,</span>
+<span class="add">+    IonList, IonItemSliding, IonItemOptions, IonItemOption, PackageCardComponent,</span>
+<span class="add">+  ],</span>
+ })
+ export class HomePage {
+<span class="del">-  private readonly packageService = inject(PackageService);</span>
+<span class="add">+  private readonly service = inject(PackageService);</span>
+ 
+<span class="del">-  // FormControl no nulo para mantener compatibilidad con TypeScript estricto</span>
+<span class="del">-  readonly searchControl = new FormControl&lt;string&gt;('', { nonNullable: true });</span>
+<span class="add">+  readonly search = signal('');</span>
+<span class="add">+  readonly priority = signal&lt;PackagePriority | 'ALL'&gt;('ALL');</span>
+<span class="add">+  readonly counters = this.service.counters;</span>
+ 
+<span class="del">-  // Stream reactivo que alimenta la vista</span>
+<span class="del">-  readonly filteredPackages$: Observable&lt;WarehousePackage[]&gt; =</span>
+<span class="del">-    this.searchControl.valueChanges.pipe(</span>
+<span class="del">-      startWith(this.searchControl.value),</span>
+<span class="del">-      map((query) =&gt; query.trim().toLowerCase()),</span>
+<span class="del">-      debounceTime(300),</span>
+<span class="del">-      distinctUntilChanged(),</span>
+<span class="del">-      switchMap((normalizedQuery) =&gt; this.filterPackagesByTracking(normalizedQuery))</span>
+<span class="del">-    );</span>
+<span class="add">+  /** Lista visible: se recalcula solo cuando cambia el estado, el término o la prioridad. */</span>
+<span class="add">+  readonly visible = computed(() =&gt;</span>
+<span class="add">+    PackageService.filter(this.service.packages(), this.search(), this.priority()),</span>
+<span class="add">+  );</span>
+<span class="add">+  readonly hasFilters = computed(() =&gt; this.search().trim() !== '' || this.priority() !== 'ALL');</span>
+<span class="add">+</span>
+<span class="add">+  onSearch(term: string): void {</span>
+<span class="add">+    this.search.set(term);</span>
+<span class="add">+  }</span>
+ 
+<span class="del">-  private filterPackagesByTracking(normalizedQuery: string): Observable&lt;WarehousePackage[]&gt; {</span>
+<span class="del">-    // Obtiene los paquetes desde el servicio (suponiendo que devuelve Observable&lt;WarehousePackage[]&gt;)</span>
+<span class="del">-    return this.packageService.getPackages().pipe(</span>
+<span class="del">-      map((packages) =&gt; {</span>
+<span class="del">-        if (!normalizedQuery) {</span>
+<span class="del">-          return packages;</span>
+<span class="del">-        }</span>
+<span class="del">-        return packages.filter((pkg) =&gt; pkg.trackingCode.toLowerCase().includes(normalizedQuery));</span>
+<span class="del">-      })</span>
+<span class="del">-    );</span>
+<span class="add">+  onStatusChange(event: StatusChangeEvent): void {</span>
+<span class="add">+    this.service.updateStatus(event.id, event.newStatus);</span>
+   }
+ }
+</pre>
+<p><b>Por qué es superior y seguro en memoria:</b> no hay ninguna suscripción (ni manual ni interna): <code>computed()</code> se evalúa de forma perezosa y memorizada, y sus dependencias (las Signals) se liberan con el componente, por lo que <b>no puede haber fugas</b>. La lista depende a la vez del estado del servicio, del texto y de la prioridad, así que siempre está sincronizada (también tras pulsar ✓ o ✗). El <i>debounce</i> lo hace el propio <code>ion-searchbar</code> (<code>[debounce]="250"</code>), y se reutiliza el modelo y el filtro puro de la Tarea 1 con tipos estrictos y <code>readonly</code>.</p>
+
+<h2 class="salto">7. Despliegue local: Docker + emulador de AWS y CI/CD</h2>
+<h3>Imagen Docker (multietapa)</h3>
+<p class="fichero">Dockerfile</p><pre class="code"># Etapa 1: compilación de producción con Node LTS
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npx ng build --configuration production
+
+# Etapa 2: servidor estático mínimo (sin Node ni código fuente en la imagen final)
+FROM nginx:1.29-alpine
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/www /usr/share/nginx/html
+EXPOSE 80
+HEALTHCHECK CMD wget -qO- http://localhost/ &gt;/dev/null || exit 1
+</pre>
+<p class="fichero">docker/nginx.conf</p><pre class="code">server {
+  listen 80;
+  root /usr/share/nginx/html;
+  index index.html;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+  # SPA: cualquier ruta sin extensión vuelve a index.html
+  location / { try_files $uri $uri/ /index.html; }
+  location ~* \.(js|css|svg|woff2?)$ { expires 1y; add_header Cache-Control "public, immutable"; }
+}
+</pre>
+<h3>Emulador de AWS: LocalStack con S3 como hosting estático</h3>
+<p class="fichero">docker-compose.yml</p><pre class="code"># Entorno local: la app en Nginx + LocalStack (emulador de AWS) con S3 como hosting estático
+services:
+  web:
+    build: .
+    image: logitrack-web:latest
+    ports: ["8090:80"]
+
+  localstack:
+    image: localstack/localstack:4
+    ports: ["4566:4566"]
+    environment:
+      - SERVICES=s3
+      - AWS_DEFAULT_REGION=eu-west-1
+    volumes:
+      - ./www:/www:ro
+      - ./localstack/init:/etc/localstack/init/ready.d:ro
+</pre>
+<p class="fichero">localstack/init/01-s3-website.sh</p><pre class="code">#!/bin/bash
+# Se ejecuta cuando LocalStack está listo: crea el bucket, lo publica como web estática y sube el build.
+set -e
+B=logitrack-web
+awslocal s3 mb s3://$B || true
+awslocal s3 website s3://$B --index-document index.html --error-document index.html
+awslocal s3api put-bucket-policy --bucket $B --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::'$B'/*"}]}'
+if [ -f /www/browser/index.html ]; then SRC=/www/browser; else SRC=/www; fi
+awslocal s3 sync $SRC s3://$B --delete
+echo "Desplegado en http://$B.s3-website.localhost.localstack.cloud:4566/"
+</pre>
+<div class="term"><div class="term-bar">Terminal: docker compose up -d --build</div><pre>#18 exporting layers 0.3s done
+#18 exporting manifest sha256:8c3deeefcbfc89c6e54840b7bd294e8d662fcb159775976f778e4ac31a0e358a 0.0s done
+#18 exporting config sha256:18163868a2f28974a7fe151ea25aeb693ef51d574ec52536363748f000793f53 0.0s done
+#18 exporting attestation manifest sha256:c746f26b4f17655cc0c60850d247a3789be83ce339d5e8756d2f2228b6db7ce7 0.0s done
+#18 exporting manifest list sha256:ea2a4ccb2180cd8c1f735942a8ca762caeab23b9806571ff4fb11a0a6c13934e
+#18 exporting manifest list sha256:ea2a4ccb2180cd8c1f735942a8ca762caeab23b9806571ff4fb11a0a6c13934e 0.0s done
+#18 naming to docker.io/library/logitrack-web:latest done
+#18 unpacking to docker.io/library/logitrack-web:latest
+#18 unpacking to docker.io/library/logitrack-web:latest 1.3s done
+#18 DONE 1.8s
+#19 resolving provenance for metadata file
+#19 DONE 0.1s
+ Image logitrack-web:latest Built 
+ Network logitrack_default Creating 
+ Network logitrack_default Creating 
+ Network logitrack_default Created 
+ Network logitrack_default Created 
+ Container logitrack-web-1 Creating 
+ Container logitrack-localstack-1 Creating 
+ Container logitrack-web-1 Created 
+ Container logitrack-localstack-1 Created 
+ Container logitrack-localstack-1 Starting 
+ Container logitrack-web-1 Starting 
+ Container logitrack-localstack-1 Started 
+Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint logitrack-web-1 (dfab03d1e3bbde05ca35b87207dbea11520ac69a30e69880390f93895f949cef): Bind for 0.0.0.0:8080 failed: port is already allocated</pre></div>
+<div class="term"><div class="term-bar">Terminal: docker compose ps</div><pre>NAME                     IMAGE                     COMMAND                  SERVICE      CREATED          STATUS                             PORTS
+logitrack-localstack-1   localstack/localstack:4   "docker-entrypoint.sh"   localstack   32 seconds ago   Up 31 seconds (healthy)            0.0.0.0:4566-&gt;4566/tcp, [::]:4566-&gt;4566/tcp
+logitrack-web-1          logitrack-web:latest      "/docker-entrypoint.…"   web          13 seconds ago   Up 12 seconds (health: starting)   0.0.0.0:8090-&gt;80/tcp, [::]:8090-&gt;80/tcp
+</pre></div>
+<div class="term"><div class="term-bar">Terminal: docker compose logs localstack (creación del bucket y subida)</div><pre>localstack-1  | upload: ../../../www/chunk-DSQ0r6Vj.js to s3://logitrack-web/chunk-DSQ0r6Vj.js
+localstack-1  | upload: ../../../www/chunk-PRM8NA3P.js to s3://logitrack-web/chunk-PRM8NA3P.js
+localstack-1  | 2026-11-30T10:13:25.652  INFO --- [et.reactor-0] localstack.request.aws     : AWS s3.PutObject =&gt; 200
+localstack-1  | upload: ../../../www/chunk-cUh3hq9z.js to s3://logitrack-web/chunk-cUh3hq9z.js
+localstack-1  | Desplegado en http://logitrack-web.s3-website.localhost.localstack.cloud:4566/
+localstack-1  | Ready.
+localstack-1  | 2026-11-30T10:13:27.077  INFO --- [et.reactor-0] localstack.request.http    : GET / =&gt; 200
+localstack-1  | 2026-11-30T10:13:38.997  INFO --- [et.reactor-1] localstack.request.http    : GET / =&gt; 200
+</pre></div>
+<div class="fila"><figure class="movil"><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/docker-nginx.png"><figcaption>Contenedor Nginx: http://localhost:8090</figcaption></figure><figure class="movil"><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/localstack-s3.png"><figcaption>Bucket S3 en LocalStack: logitrack-web.s3-website.localhost.localstack.cloud:4566</figcaption></figure></div>
+<h3>CI/CD con GitHub Actions</h3>
+<p>Tres trabajos encadenados con <code>needs</code>: (1) <b>calidad</b>: <code>npm ci</code>, lint y build de producción; (2) <b>docker-aws-local</b>: construye y prueba la imagen y despliega en S3 sobre un servicio LocalStack, comprobando la respuesta con <code>curl</code>; (3) <b>vercel</b>: despliegue a producción solo desde <code>main</code> y solo si lo anterior pasa.</p>
+<p class="fichero">.github/workflows/ci-cd.yml</p><pre class="code">name: CI-CD LogiTrack
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # 1) Integración continua: lint + tipado estricto + build de producción
+  calidad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx ng lint
+      - run: npx ng build --configuration production
+      - uses: actions/upload-artifact@v4
+        with: { name: www, path: www }
+
+  # 2) Imagen Docker + despliegue en S3 emulado con LocalStack (AWS local)
+  docker-aws-local:
+    needs: calidad
+    runs-on: ubuntu-latest
+    services:
+      localstack:
+        image: localstack/localstack:4
+        ports: ["4566:4566"]
+        env: { SERVICES: s3, AWS_DEFAULT_REGION: eu-west-1 }
+    env:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: eu-west-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: www, path: www }
+      - name: Construir y probar la imagen Docker
+        run: |
+          docker build -t logitrack-web .
+          docker run -d -p 8080:80 --name web logitrack-web
+          sleep 3 &amp;&amp; curl -sf http://localhost:8080/ | grep -q "&lt;app-root"
+      - name: Desplegar en S3 (LocalStack)
+        run: |
+          B=logitrack-web; E=http://localhost:4566
+          aws --endpoint-url $E s3 mb s3://$B
+          aws --endpoint-url $E s3 website s3://$B --index-document index.html --error-document index.html
+          aws --endpoint-url $E s3 sync www s3://$B --delete
+          curl -sf "http://$B.s3-website.localhost.localstack.cloud:4566/" | grep -q "&lt;app-root"
+
+  # 3) Despliegue continuo en Vercel (solo main y solo si lo anterior pasa)
+  vercel:
+    needs: docker-aws-local
+    if: github.ref == 'refs/heads/main' &amp;&amp; github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g vercel@latest
+      - run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+</pre>
+
+<h2 class="salto">8. Despliegue en Vercel</h2>
+<p>URL de producción: <a href="https://logitrack-express-di.vercel.app">https://logitrack-express-di.vercel.app</a></p>
+<p class="fichero">vercel.json</p><pre class="code">{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npx ng build --configuration production",
+  "outputDirectory": "www",
+  "rewrites": [{ "source": "/((?!.*\\.).*)", "destination": "/index.html" }]
+}
+</pre>
+<div class="term"><div class="term-bar">Terminal: vercel deploy --prod</div><pre>  Inspect         https://vercel.com/rico-ric/logitrack-express-di/EdixJ3AXc7BXLXEYFeW7tLN6FcoS
+  Production      https://logitrack-express-4ntesyxa7-rico-ric.vercel.app
+▲ Aliased         https://logitrack-express-di.vercel.app
+    "readyState": "READY",
+  "message": "Deployment logitrack-express-4ntesyxa7-rico-ric.vercel.app ready. Production URL: https://logitrack-express-di.vercel.app",
+      "when": "Inspect deployment"</pre></div>
+<figure class="movil"><img src="file:///C:/Users/ricar/Desktop/webs/actividad-ionic/logitrack-evidencias/vercel.png"><figcaption>Aplicación en producción en Vercel (emulación Pixel 7)</figcaption></figure>
+
+<h2>9. Conclusiones</h2>
+<p>La aplicación separa modelo, estado, ViewModel y vista; el componente <code>PackageCard</code> es reutilizable y no depende del servicio; la interfaz cumple WCAG 2.1 AA con Lighthouse 100/100 (desde 84). La IA fue útil como punto de partida, pero su código no compilaba con el proyecto, duplicaba el modelo con tipos incompatibles y usaba RxJS donde Signals es más simple y seguro. El mismo build se despliega en Docker, en un S3 emulado y en Vercel, automatizado con CI/CD.</p>
+</body></html>
